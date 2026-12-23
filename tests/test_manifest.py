@@ -53,6 +53,48 @@ class ManifestBomCompatTests(unittest.TestCase):
         self.assertEqual(m.allowed_origins, ["chrome-extension://abc/"])
         self.assertTrue(m.binary_path.endswith("h.exe"))
 
+    def test_top_level_list_returns_none(self):
+        d = Path(tempfile.mkdtemp())
+        p = d / "m.json"
+        p.write_text("[]",encoding="utf-8")
+        m = parse_host_manifest(str(p), "fallback")
+        self.assertIsNone(m)
+
+    def test_top_level_null_returns_none(self):
+        d = Path(tempfile.mkdtemp())
+        p = d / "m.json"
+        p.write_text("null",encoding="utf-8")
+        m = parse_host_manifest(str(p), "fallback")
+        self.assertIsNone(m)
+
+    def test_top_level_int_returns_none(self):
+        d = Path(tempfile.mkdtemp())
+        p = d / "m.json"
+        p.write_text("123",encoding="utf-8")
+        m = parse_host_manifest(str(p), "fallback")
+        self.assertIsNone(m)
+
+    def test_top_level_bool_returns_none(self):
+        d = Path(tempfile.mkdtemp())
+        p = d / "m.json"
+        p.write_text("true",encoding="utf-8")
+        m = parse_host_manifest(str(p), "fallback")
+        self.assertIsNone(m)
+
+    def test_top_level_str_returns_none(self):
+        d = Path(tempfile.mkdtemp())
+        p = d / "m.json"
+        p.write_text('"just_a_string"',encoding="utf-8")
+        m = parse_host_manifest(str(p), "fallback")
+        self.assertIsNone(m)
+
+    def test_dirty_allowed_origins_filtered(self):
+        d = Path(tempfile.mkdtemp())
+        p = d / "m.json"
+        p.write_text('{"name": "host", "path": "h.exe", "allowed_origins": [123, null, true, "chrome-extension://abc/"]}', encoding="utf-8")
+        m = parse_host_manifest(str(p), "fallback")
+        self.assertIsNotNone(m)
+        self.assertEqual(m.allowed_origins, ["chrome-extension://abc/"])
 
 if __name__ == "__main__":
     unittest.main()

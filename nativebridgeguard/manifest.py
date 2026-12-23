@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 import json
 import os
 from pathlib import Path
@@ -18,6 +17,8 @@ def parse_host_manifest(path: str, fallback_name: str) -> NativeHostManifest | N
         raw = json.loads(p.read_text(encoding="utf-8-sig"))
     except Exception:
         return None
+    if not isinstance(raw, dict):
+        return None
     allowed = raw.get("allowed_origins", [])
     if not isinstance(allowed, list):
         allowed = []
@@ -31,6 +32,6 @@ def parse_host_manifest(path: str, fallback_name: str) -> NativeHostManifest | N
         description=raw.get("description"),
         manifest_path=str(p),
         binary_path=binary,
-        allowed_origins=[str(x) for x in allowed],
+        allowed_origins=[x for x in allowed if isinstance(x,str)],
         raw=raw,
     )
